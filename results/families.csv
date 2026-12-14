@@ -1,0 +1,41 @@
+dataset,group,family,flows
+CIC-IDS2017,Benign,Benign,1500000
+CIC-IDS2017,BruteForce,FTP-Patator,5931
+CIC-IDS2017,BruteForce,SSH-Patator,3219
+CIC-IDS2017,DoS_DDoS,DDoS,128014
+CIC-IDS2017,DoS_DDoS,DoS GoldenEye,10286
+CIC-IDS2017,DoS_DDoS,DoS Hulk,172846
+CIC-IDS2017,DoS_DDoS,DoS Slowhttptest,5228
+CIC-IDS2017,DoS_DDoS,DoS slowloris,5385
+CIC-IDS2017,DoS_DDoS,Heartbleed,11
+CIC-IDS2017,Scan_Bot,Bot,1437
+CIC-IDS2017,Scan_Bot,PortScan,1956
+CIC-IDS2017,Web_Infiltration,Infiltration,36
+CIC-IDS2017,Web_Infiltration,Web Attack - Brute Force,1470
+CIC-IDS2017,Web_Infiltration,Web Attack - Sql Injection,21
+CIC-IDS2017,Web_Infiltration,Web Attack - XSS,652
+CSE-CIC-IDS2018,Benign,Benign,1500000
+CSE-CIC-IDS2018,BruteForce,FTP-BruteForce,53
+CSE-CIC-IDS2018,BruteForce,SSH-Bruteforce,94048
+CSE-CIC-IDS2018,DoS_DDoS,DDOS attack-HOIC,198861
+CSE-CIC-IDS2018,DoS_DDoS,DDOS attack-LOIC-UDP,1730
+CSE-CIC-IDS2018,DoS_DDoS,DDoS attacks-LOIC-HTTP,200000
+CSE-CIC-IDS2018,DoS_DDoS,DoS attacks-GoldenEye,41406
+CSE-CIC-IDS2018,DoS_DDoS,DoS attacks-Hulk,145199
+CSE-CIC-IDS2018,DoS_DDoS,DoS attacks-SlowHTTPTest,55
+CSE-CIC-IDS2018,DoS_DDoS,DoS attacks-Slowloris,9863
+CSE-CIC-IDS2018,Scan_Bot,Bot,144535
+CSE-CIC-IDS2018,Web_Infiltration,Brute Force -Web,553
+CSE-CIC-IDS2018,Web_Infiltration,Brute Force -XSS,228
+CSE-CIC-IDS2018,Web_Infiltration,Infilteration,113819
+CSE-CIC-IDS2018,Web_Infiltration,SQL Injection,84
+UNSW-NB15,Benign,Benign,85722
+UNSW-NB15,DoS_Exploits,DoS,5500
+UNSW-NB15,DoS_Exploits,Exploits,27434
+UNSW-NB15,Fuzzers_Analysis,Analysis,2032
+UNSW-NB15,Fuzzers_Analysis,Fuzzers,20960
+UNSW-NB15,Generic,Generic,7599
+UNSW-NB15,Recon_Backdoor_Shellcode_Worms,Backdoor,1880
+UNSW-NB15,Recon_Backdoor_Shellcode_Worms,Reconnaissance,9991
+UNSW-NB15,Recon_Backdoor_Shellcode_Worms,Shellcode,1456
+UNSW-NB15,Recon_Backdoor_Shellcode_Worms,Worms,171
