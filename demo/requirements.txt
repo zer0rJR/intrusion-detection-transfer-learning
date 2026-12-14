@@ -1,0 +1,13 @@
+numpy
+pandas
+scipy
+scikit-learn
+imbalanced-learn
+xgboost
+tensorflow
+joblib
+streamlit
+fastapi
+uvicorn
+pydantic
+pyarrow
