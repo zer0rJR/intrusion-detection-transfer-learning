@@ -1,9 +1,9 @@
-"""Summarise experiment.py results the way the thesis does: mean +/- sd over seeds, paired
+"""Summarise experiment.py results the way the study does: mean +/- sd over seeds, paired
 comparisons on matching seeds (paired t-test and Wilcoxon), Holm correction over all comparisons
-of a metric, per-family recall, and a check of the rebuilt baselines against the thesis log.
+of a metric, per-family recall, and a check of the rebuilt baselines against the study log.
 
-  python analyze.py --runs results/runs.csv --thesis-csv thesis/all_runs_complete.csv
-Writes summary.csv, paired_tests.csv, per_family_summary.csv, thesis_check.csv and report.md
+  python analyze.py --runs results/runs.csv --study-csv study/all_runs_complete.csv
+Writes summary.csv, paired_tests.csv, per_family_summary.csv, study_check.csv and report.md
 next to runs.csv.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import pandas as pd
 from scipy import stats
 
 METRICS = ["f1", "mcc", "pr_auc", "auc", "fpr", "rec", "prec"]
-THESIS_NAMES = {"Scratch": "Scratch", "TL": "TL", "XGB": "XGB", "XGB_TL": "XGB TL"}
+STUDY_NAMES = {"Scratch": "Scratch", "TL": "TL", "XGB": "XGB", "XGB_TL": "XGB TL"}
 
 
 def holm(p):
@@ -71,7 +71,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="results/runs.csv")
     ap.add_argument("--families", default=None, help="per_family.csv (default: next to runs.csv)")
-    ap.add_argument("--thesis-csv", default=None, help="thesis/all_runs_complete.csv")
+    ap.add_argument("--study-csv", default=None, help="study/all_runs_complete.csv")
     ap.add_argument("--refs", default="XGB,TL", help="baselines every arm is compared with")
     ap.add_argument("--metrics", default="f1,pr_auc")
     args = ap.parse_args()
@@ -100,19 +100,19 @@ def main():
         F = F.groupby(["frac", "family", "cfg"]).agg(recall=("recall", "mean"), n_test=("n", "first")).reset_index()
         F.to_csv(os.path.join(out, "per_family_summary.csv"), index=False)
 
-    # 4. rebuilt baselines vs thesis log (same seeds)
+    # 4. rebuilt baselines vs study log (same seeds)
     C = None
-    if args.thesis_csv and os.path.exists(args.thesis_csv):
-        L = pd.read_csv(args.thesis_csv); L = L[L.exp == "B_day"]; L["frac"] = L.frac.round(6)
+    if args.study_csv and os.path.exists(args.study_csv):
+        L = pd.read_csv(args.study_csv); L = L[L.exp == "B_day"]; L["frac"] = L.frac.round(6)
         rows = []
-        for (frac, cfg), g in R[R.cfg.isin(THESIS_NAMES)].groupby(["frac", "cfg"]):
-            lg = L[(L.frac == frac) & (L.cfg == THESIS_NAMES[cfg]) & L.seed.isin(g.seed)]
+        for (frac, cfg), g in R[R.cfg.isin(STUDY_NAMES)].groupby(["frac", "cfg"]):
+            lg = L[(L.frac == frac) & (L.cfg == STUDY_NAMES[cfg]) & L.seed.isin(g.seed)]
             if len(lg):
-                m = g.merge(lg[["seed", "f1", "pr_auc"]], on="seed", suffixes=("", "_thesis"))
-                rows.append(dict(frac=frac, cfg=cfg, n_seeds=len(m), f1_rebuilt=m.f1.mean(), f1_thesis=m.f1_thesis.mean(),
-                                 f1_max_abs_diff=(m.f1 - m.f1_thesis).abs().max(),
-                                 pr_auc_rebuilt=m.pr_auc.mean(), pr_auc_thesis=m.pr_auc_thesis.mean()))
-        C = pd.DataFrame(rows); C.to_csv(os.path.join(out, "thesis_check.csv"), index=False)
+                m = g.merge(lg[["seed", "f1", "pr_auc"]], on="seed", suffixes=("", "_study"))
+                rows.append(dict(frac=frac, cfg=cfg, n_seeds=len(m), f1_rebuilt=m.f1.mean(), f1_study=m.f1_study.mean(),
+                                 f1_max_abs_diff=(m.f1 - m.f1_study).abs().max(),
+                                 pr_auc_rebuilt=m.pr_auc.mean(), pr_auc_study=m.pr_auc_study.mean()))
+        C = pd.DataFrame(rows); C.to_csv(os.path.join(out, "study_check.csv"), index=False)
 
     # 5. report
     md = ["# Exp B experiment results", "",
@@ -134,7 +134,7 @@ def main():
             w.columns = ["cfg"] + [f"{c} (n={n[c]})" for c in w.columns[1:]]
             md += [f"## Per-family recall, {frac:.0%}", "", md_table(w), ""]
     if C is not None and len(C):
-        md += ["## Rebuilt baselines vs thesis log (same seeds)", "", md_table(C), ""]
+        md += ["## Rebuilt baselines vs study log (same seeds)", "", md_table(C), ""]
     with open(os.path.join(out, "report.md"), "w") as f:
         f.write("\n".join(md))
 
@@ -147,7 +147,7 @@ def main():
         print(f"\nSignificant after Holm: {len(sig)} of {len(T)} comparisons")
         if len(sig):
             print(sig[["metric", "frac", "cfg", "vs", "delta", "p_holm"]].to_string(index=False, float_format=lambda v: f"{v:.4f}"))
-    print(f"\nWrote summary.csv, paired_tests.csv, per_family_summary.csv, thesis_check.csv, report.md in {out}")
+    print(f"\nWrote summary.csv, paired_tests.csv, per_family_summary.csv, study_check.csv, report.md in {out}")
 
 
 if __name__ == "__main__":

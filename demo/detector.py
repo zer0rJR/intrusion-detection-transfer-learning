@@ -1,4 +1,4 @@
-"""Shared code, copied from the thesis notebook 1_MAIN_Thesis_COMPLETE (cells 2 and 3) so the
+"""Shared code, copied from the study notebook 1_MAIN_Study_COMPLETE (cells 2 and 3) so the
 deployed models see exactly the same features as in the experiments.
 
   fe_cic    : row-wise CIC feature engineering (clip artefacts, 5 extra ratio features)

@@ -1,4 +1,4 @@
-"""Shared Exp B (B_day) code, copied from notebook 1_MAIN_Thesis_COMPLETE.
+"""Shared Exp B (B_day) code, copied from notebook 1_MAIN_Study_COMPLETE.
 
   prepare()      cells 7 + 13: load CIC-IDS2017, de-duplicate, fe_cic, build source/target,
                  fit Preproc on source training rows, transform the target, 70/15/15 split
@@ -24,7 +24,7 @@ from sklearn.utils.class_weight import compute_class_weight
 from detector import SEED, Preproc, fe_cic
 
 P1_S = ["mlp_dense_2", "mlp_dense_3", "mlp_output", "mlp_bn_1", "mlp_bn_2"]   # same-schema TL: trainable layers
-THESIS_SEEDS_B = [42, 101, 202, 303, 404, 505, 606, 707, 808, 909]
+STUDY_SEEDS_B = [42, 101, 202, 303, 404, 505, 606, 707, 808, 909]
 
 
 # --------------------------------------------------------------------------- notebook helpers
@@ -44,7 +44,7 @@ def dnn(dim, name="DNN"):
 
 
 def fit(m, D, lr, ep, bs=256, pat=10, verbose=2, class_weight="balanced", loss="binary_crossentropy"):
-    """class_weight='balanced' (thesis default) or None; loss may be a Keras loss object."""
+    """class_weight='balanced' (study default) or None; loss may be a Keras loss object."""
     from tensorflow import keras
     cw = (dict(enumerate(compute_class_weight("balanced", classes=np.array([0, 1]), y=D["ytr"])))
           if class_weight == "balanced" else None)
@@ -61,7 +61,7 @@ def predict(m, X):
 
 
 def xgb_fit(D, s, n=600, lr=0.1, base=None, spw="auto"):
-    """spw='auto' = neg/pos as in the thesis; pass 1.0 after resampling to avoid double correction."""
+    """spw='auto' = neg/pos as in the study; pass 1.0 after resampling to avoid double correction."""
     import xgboost as xgb
     pos = max(1, int(D["ytr"].sum())); neg = len(D["ytr"]) - pos
     clf = xgb.XGBClassifier(n_estimators=n, learning_rate=lr, max_depth=8, subsample=.8, colsample_bytree=.8,
@@ -96,19 +96,19 @@ def prepare(data_dir, source_model=None, out_dir="models", keep_raw=False, log=p
     cic = pd.concat(parts, ignore_index=True); del parts
     log(f"raw: {cic.shape}")
     cic = cic.loc[~cic.drop(columns="__file").duplicated()].reset_index(drop=True)
-    log(f"after de-duplication: {cic.shape} (thesis: 2,199,213)")
+    log(f"after de-duplication: {cic.shape} (study: 2,199,213)")
     atype = np.asarray(cic["Label"].astype(str).str.strip(), dtype=str)
     ftag = cic["__file"].str.lower().values
     yC = (pd.Series(atype).str.lower() != "benign").astype(int).values
     raw_cols = list(cic.drop(columns=["Label", "__file"]).select_dtypes("number").columns)
     XC = fe_cic(cic[raw_cols]); del cic; gc.collect()
-    log(f"features after engineering: {XC.shape[1]} (thesis: 82)")
+    log(f"features after engineering: {XC.shape[1]} (study: 82)")
 
     tgt_file = np.array([("webattacks" in f) or ("infiltration" in f) for f in ftag]); att = yC == 1
     ta, sa = np.where(att & tgt_file)[0], np.where(att & ~tgt_file)[0]
     bt_day, bs_day = np.where(~att & tgt_file)[0], np.where(~att & ~tgt_file)[0]
     log(f"unseen attacks {len(ta):,} | source attacks {len(sa):,} | benign in target files {len(bt_day):,} "
-        f"| other benign {len(bs_day):,}   (thesis: 2,179 | 334,313 | 321,619 | 1,541,102)")
+        f"| other benign {len(bs_day):,}   (study: 2,179 | 334,313 | 321,619 | 1,541,102)")
     si, ti = np.concatenate([sa, bs_day]), np.concatenate([ta, bt_day])
     s_tr, s_va, _ = [si[i] for i in split_idx(yC[si])]
 
@@ -120,7 +120,7 @@ def prepare(data_dir, source_model=None, out_dir="models", keep_raw=False, log=p
         src = keras.models.load_model(source_model)
         if src.input_shape[1] != len(pp.cols):
             raise SystemExit(f"Source model expects {src.input_shape[1]} features, Preproc gives {len(pp.cols)}: "
-                             "data or code differs from the thesis run.")
+                             "data or code differs from the study run.")
         log(f"Using saved source network {source_model} ({src.input_shape[1]} inputs)")
         src_path = source_model; del src
     else:

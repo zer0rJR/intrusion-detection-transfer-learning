@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from detector import MODEL_NAMES, Detector
 
-app = FastAPI(title="Intrusion detection with transfer learning (FYDP demo)")
+app = FastAPI(title="Intrusion detection with transfer learning (demo)")
 det = Detector(os.environ.get("MODEL_DIR", "models"))
 
 

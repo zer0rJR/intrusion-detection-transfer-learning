@@ -9,7 +9,7 @@ import streamlit as st
 from detector import MODEL_NAMES, MODEL_TITLES, Detector, clean_columns, find_label_col, to_binary
 
 MODEL_DIR = os.environ.get("MODEL_DIR", "models")
-# Mean of 10 seeds, Exp B, 10 % budget (Table 4.2 of the report)
+# Mean of 10 seeds, Exp B, 10 % budget
 REPORT_F1 = {"xgboost": 0.956, "tl": 0.904, "scratch": 0.760}
 
 st.set_page_config(page_title="Intrusion Detection with Transfer Learning", layout="wide")
@@ -37,12 +37,12 @@ def metric_row(y, alert, score):
 
 
 st.title("Potential Intrusion and Anomaly Detection Using Transfer Learning")
-st.caption("FYDP demo, Daffodil International University. Scenario: Exp B, CIC-IDS2017, "
+st.caption("project demo, Daffodil International University. Scenario: Exp B, CIC-IDS2017, "
            "attack families unseen during source pretraining (web attacks and infiltration).")
 
 if not os.path.exists(os.path.join(MODEL_DIR, "meta.json")):
     st.error(f"No trained models found in `{MODEL_DIR}/`. Run `python train.py --data-dir <CIC-IDS2017 folder> "
-             "--source-model thesis/cmp_src_B_day.keras` first.")
+             "--source-model study/cmp_src_B_day.keras` first.")
     st.stop()
 
 det = load_detector()
@@ -61,16 +61,16 @@ with c1:
     st.markdown(f"Labelled target flows used: **{cnt['train_labels']:,}** for training "
                 f"(**{cnt['train_attacks']}** attacks) and **{cnt['val_labels']:,}** for validation. "
                 f"Label budget: {meta['frac']:.0%} of the target training split, seed {meta['seed']}. "
-                f"TL starts from the saved thesis source network `{meta['source_model']}`.")
+                f"TL starts from the saved study source network `{meta['source_model']}`.")
 with c2:
     rows = []
     for k in MODEL_NAMES:
         m = meta["test_metrics"][k]
         rows.append({"Model": MODEL_TITLES[k], "F1 (deployed)": m["f1"], "FPR (deployed)": m["fpr"],
-                     "F1 (thesis log, same seed)": meta.get("logged_f1", {}).get(k, np.nan),
+                     "F1 (study log, same seed)": meta.get("logged_f1", {}).get(k, np.nan),
                      "F1 (report, 10-seed mean)": REPORT_F1[k]})
     st.dataframe(pd.DataFrame(rows).style.format({"F1 (deployed)": "{:.3f}", "FPR (deployed)": "{:.4f}",
-                                                  "F1 (thesis log, same seed)": "{:.3f}",
+                                                  "F1 (study log, same seed)": "{:.3f}",
                                                   "F1 (report, 10-seed mean)": "{:.3f}"}, na_rep="-"),
                  hide_index=True, width="stretch")
 

@@ -1,10 +1,10 @@
-"""Rebuild the three deployable models for the thesis' best finding: Exp B (B_day), CIC-IDS2017.
+"""Rebuild the three deployable models for the study's best finding: Exp B (B_day), CIC-IDS2017.
 
-Mirrors notebook 1_MAIN_Thesis_COMPLETE (cells 7 and 13; shared code in expb.py). By default the
-SAVED thesis source network (cmp_src_B_day.keras) is reused, so source pretraining is skipped.
+Mirrors notebook 1_MAIN_Study_COMPLETE (cells 7 and 13; shared code in expb.py). By default the
+SAVED study source network (cmp_src_B_day.keras) is reused, so source pretraining is skipped.
 
-  python train.py --data-dir data/cicids2017 --source-model thesis/cmp_src_B_day.keras \
-                  --runs-csv thesis/all_runs_complete.csv
+  python train.py --data-dir data/cicids2017 --source-model study/cmp_src_B_day.keras \
+                  --runs-csv study/all_runs_complete.csv
 """
 from __future__ import annotations
 
@@ -24,10 +24,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", required=True, help="folder with the 8 dhoogla/cicids2017 parquet files")
     ap.add_argument("--source-model", default=None,
-                    help="thesis source network cmp_src_B_day.keras (omit to retrain it: slow)")
-    ap.add_argument("--runs-csv", default=None, help="thesis all_runs_complete.csv, to compare with the logged run")
-    ap.add_argument("--frac", type=float, default=0.10, help="labelled share of the target training split (thesis: 0.05, 0.10)")
-    ap.add_argument("--seed", type=int, default=42, help="run seed (thesis Exp B: 42, 101, ..., 909)")
+                    help="study source network cmp_src_B_day.keras (omit to retrain it: slow)")
+    ap.add_argument("--runs-csv", default=None, help="study all_runs_complete.csv, to compare with the logged run")
+    ap.add_argument("--frac", type=float, default=0.10, help="labelled share of the target training split (study: 0.05, 0.10)")
+    ap.add_argument("--seed", type=int, default=42, help="run seed (study Exp B: 42, 101, ..., 909)")
     ap.add_argument("--out", default="models")
     ap.add_argument("--sample-rows", type=int, default=3000)
     args = ap.parse_args()

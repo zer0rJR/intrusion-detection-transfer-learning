@@ -1,11 +1,11 @@
-"""Experiment pipeline for Exp B (B_day): thesis baselines vs proposed hybrids vs class balancing.
+"""Experiment pipeline for Exp B (B_day): study baselines vs proposed hybrids vs class balancing.
 
 Every arm is trained on the SAME labelled target subset for a given (frac, seed), thresholds are
 chosen on the natural-ratio validation subset, and the locked test split is scored once, exactly
-as in the thesis. Resampling (if any) touches the training subset only.
+as in the study. Resampling (if any) touches the training subset only.
 
 Arms ("BASE" or "BASE+BALANCE"):
-  Thesis baselines
+  Baselines
     Scratch   DNN, random init                         TL       saved source DNN fine-tuned
     XGB       target-only XGBoost                       XGB_TL   source XGBoost continued (needs --source-xgb)
   Proposed
@@ -19,9 +19,9 @@ Arms ("BASE" or "BASE+BALANCE"):
                   class weights ON (binary imbalance remains)
     focal         DNN arms only: binary focal loss (gamma 2) + class weights
 
-  python experiment.py --data-dir data/cicids2017 --source-model thesis/cmp_src_B_day.keras \
-                       --source-xgb thesis/cmp_src_B_day_xgb.json --out results
-  python analyze.py --runs results/runs.csv --thesis-csv thesis/all_runs_complete.csv
+  python experiment.py --data-dir data/cicids2017 --source-model study/cmp_src_B_day.keras \
+                       --source-xgb study/cmp_src_B_day_xgb.json --out results
+  python analyze.py --runs results/runs.csv --study-csv study/all_runs_complete.csv
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from expb import (P1_S, THESIS_SEEDS_B, dnn, fit, label_subset, load_cache, metrics, predict, prepare,
+from expb import (P1_S, STUDY_SEEDS_B, dnn, fit, label_subset, load_cache, metrics, predict, prepare,
                   save_cache, xgb_fit)
 
 DEFAULT_ARMS = ("Scratch,TL,XGB,XGB_TL,HYB_src,HYB_tl,EMB_src,AVG,"
@@ -142,10 +142,10 @@ class SeedRun:
                 self.cache["XGB"] = (sv, st)
         elif base == "XGB_TL":
             if not self.a.source_xgb:
-                raise SystemExit("XGB_TL needs --source-xgb (thesis/cmp_src_B_day_xgb.json)")
+                raise SystemExit("XGB_TL needs --source-xgb (study/cmp_src_B_day_xgb.json)")
             import xgboost as xgb
             b = xgb.Booster(); b.load_model(self.a.source_xgb)
-            sv, st = self._xgb(self._D(Xtr, ytr), cw, base=b, n=300, lr=0.05)      # thesis settings
+            sv, st = self._xgb(self._D(Xtr, ytr), cw, base=b, n=300, lr=0.05)      # study settings
         elif base in ("HYB_src", "EMB_src", "HYB_tl"):
             if base == "HYB_tl":
                 if "TL_model" not in self.cache:
@@ -181,11 +181,11 @@ def parse_arms(s):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-dir", help="folder with the 8 dhoogla/cicids2017 parquet files")
-    ap.add_argument("--source-model", default=None, help="thesis/cmp_src_B_day.keras")
-    ap.add_argument("--source-xgb", default=None, help="thesis/cmp_src_B_day_xgb.json (for XGB_TL)")
+    ap.add_argument("--source-model", default=None, help="study/cmp_src_B_day.keras")
+    ap.add_argument("--source-xgb", default=None, help="study/cmp_src_B_day_xgb.json (for XGB_TL)")
     ap.add_argument("--out", default="results")
     ap.add_argument("--fracs", default="0.05,0.10")
-    ap.add_argument("--seeds", default=",".join(map(str, THESIS_SEEDS_B)))
+    ap.add_argument("--seeds", default=",".join(map(str, STUDY_SEEDS_B)))
     ap.add_argument("--arms", default=DEFAULT_ARMS)
     ap.add_argument("--ratio", type=float, default=0.2, help="attack:benign after resampling (0.2 = 1:5)")
     ap.add_argument("--emb-layer", default="mlp_dense_3", help="layer used as embedding (mlp_dense_3=32, mlp_dense_2=64)")
