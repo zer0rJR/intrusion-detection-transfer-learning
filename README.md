@@ -1,6 +1,6 @@
 # Potential Intrusion and Anomaly Detection Using Transfer Learning
 
-**Author:** Md. Jihadul Islam — B.Sc. in Computer Science and Engineering, Daffodil International University (DIU)
+**Author:** Md. Jihadul Islam (individual research project) — B.Sc. in Computer Science and Engineering, Daffodil International University (DIU)
 
 Network intrusion detectors do well on attacks they were trained on but become unreliable when a new attack group appears. Collecting enough labels to retrain is expensive, and fine-tuning can make a model forget the attacks it already knew. This project asks **when transfer learning actually helps** an intrusion detector that has only a few labelled examples of a new attack group, and tests ways to keep what the source model already learned.
 
